@@ -62,7 +62,7 @@ To add rules that aren't defined as TalkingRule classes, you can call `addRule("
 
 ### The idea generator
 
-The [SampleIdeaGenerator](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SampleIdeaGenerator.java) contains the code for grounding the atoms. (Alternatively, this could also be done in the SamplePslProblem's `pregenerateAtoms()` method.)
+The [SampleIdeaGenerator](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SampleIdeaGenerator.java) contains the code for grounding the atoms.
 
 In our example case, the idea generator reads a [file](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/resources/examples/livesknows/addresses.tsv) containing information on the `Lives` atoms. 
 We add those atoms and their fixed values to the problem's inference scope as _observations_ (`value` is a double; `person` and `address` are strings):
