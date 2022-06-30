@@ -43,8 +43,8 @@ public void declarePredicates() {
 }
 ```
 
-`Lives` is a __closed predicate__ since we know all atom values in advance. 
-`Knows` is an __open predicate__ since we want to infer the atom values.
+`Lives` is a _closed predicate_ since we know all atom values in advance. 
+`Knows` is an _open predicate_ since we want to infer the atom values.
 If we had any predicates with some known atom values and some unknown ones, those predicates would also be added as open predicates.
 
 If we wanted to add a predicate that doesn't have its own TalkingPredicate class, we could do so via `declareClosedPredicate("MyPred", 2);` (where `2` is the predicate's arity).
@@ -65,7 +65,7 @@ To add rules that aren't defined as TalkingRule classes, you can call `addRule("
 The [SampleIdeaGenerator](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SampleIdeaGenerator.java) contains the code for grounding the atoms. (Alternatively, this could also be done in the SamplePslProblem's `pregenerateAtoms()` method.)
 
 In our example case, the idea generator reads a [file](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/resources/examples/livesknows/addresses.tsv) containing information on the `Lives` atoms. 
-We add those atoms and their fixed values to the problem's inference scope like this (`value` is a double; `person` and `address` are strings):
+We add those atoms and their fixed values to the problem's inference scope as _observations_ (`value` is a double; `person` and `address` are strings):
 
 ```
 super.pslProblem.addObservation(LivesPred.NAME, value, person, address);
@@ -79,7 +79,37 @@ super.pslProblem.addTarget(KnowsPred.NAME, person1, person2);
 
 ### Putting it all together
 
-TODO
+The code for preparing and running the inference is in [EntryClass.java](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/EntryClass.java):
+
+We first create the classes in charge of managing the database partitions and saving the inference results:
+```
+        ProblemManager problemManager = ProblemManager.defaultProblemManager();
+        DatabaseManager dbManager = problemManager.getDbManager();
+        String problemId = problemManager.getNewId("SampleProblem");
+```
+
+Then declare the rules and predicates of our PSL problem and generate the ground atoms:
+```
+        SamplePslProblem problem = new SamplePslProblem(dbManager, problemId);
+        SampleIdeaGenerator ideaGen = new SampleIdeaGenerator(problem);
+        ideaGen.generateAtoms("/examples/livesknows/addresses.csv");
+```
+
+We then run the inference:
+```
+        problemManager.registerProblem(problemId, problem);
+        InferenceLogger logger = new InferenceLogger();
+        problemManager.preparePartitionsAndRun(Collections.singletonList(problem), logger);
+```
+
+...and extract the results:
+
+```
+        InferenceResult result = problemManager.getLastResult(problemId);
+        RuleAtomGraph rag = result.getRag();
+```
+
+
 
 ### Graphical user interface
 
