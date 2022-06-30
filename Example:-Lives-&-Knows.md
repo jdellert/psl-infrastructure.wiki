@@ -92,7 +92,7 @@ Then declare the rules and predicates of our PSL problem and generate the ground
 ``` Java
 SamplePslProblem problem = new SamplePslProblem(dbManager, problemId);
 SampleIdeaGenerator ideaGen = new SampleIdeaGenerator(problem);
-ideaGen.generateAtoms("/examples/livesknows/addresses.csv");
+ideaGen.generateAtoms("/examples/livesknows/addresses.tsv");
 ```
 
 We then run the inference:
@@ -114,7 +114,7 @@ In the console, we can view the rule-atom graph and the pressure that each groun
 rag.printToStream(System.out);
 ```
 
-We can, for instance, see the grounding #10 of the KnowsSymmetry rule puts both upward and downward pressure on the value of `Knows(Alice, Bob)`, and that grounding #15 of LivesToKnows puts upward pressure on `Knows(Alice, Bob)` but downward pressure on `Lives(Alice, 18)`:
+We can, for instance, see the grounding #10 of the KnowsSymmetry rule puts both upward and downward pressure on the value of `Knows(Alice, Bob)`, and that grounding #15 of LivesToKnows puts upward pressure on `Knows(Alice, Bob)` but downward pressure on `Lives(Alice, 18)` and `Lives(Bob, 18)`:
 
 ```
 Knows(Alice, Bob) =~ KnowsSymmetry[10]
@@ -122,6 +122,20 @@ Knows(Alice, Bob) =~ KnowsSymmetry[10]
 Knows(Alice, Bob) +~ LivesToKnows[19]
 ...
 Lives(Alice, 18) -~ LivesToKnows[19]
+...
+Lives(Bob, 18) -~ LivesToKnows[19]
+```
+
+We can also look up the atom values after the inference:
+
+``` Java
+result.printInferenceValues();
+```
+
+```
+Knows(Alice, Bob)	0.8520649075508118
+Knows(Alice, Charlie)	0.7276508808135986
+...
 ```
 
 ### Graphical user interface
