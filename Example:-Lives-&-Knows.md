@@ -36,7 +36,7 @@ Each custom rule class needs to extend one of the following classes:
 
 In the [SamplePslProblem](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SamplePslProblem.java), we add the two predicates to our problem set-up:
 
-```
+``` Java
 public void declarePredicates() {
     declareClosedPredicate(new LivesPred());
     declareOpenPredicate(new KnowsPred());
@@ -51,7 +51,7 @@ If we wanted to add a predicate that doesn't have its own TalkingPredicate class
 
 We also add the PSL rules:
 
-```
+``` Java
 @Override
 public void addInteractionRules() {
     addRule(new LivesToKnowsRule(this));
@@ -67,13 +67,13 @@ The [SampleIdeaGenerator](https://github.com/jdellert/psl-infrastructure/blob/ma
 In our example case, the idea generator reads a [file](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/resources/examples/livesknows/addresses.tsv) containing information on the `Lives` atoms. 
 We add those atoms and their fixed values to the problem's inference scope as _observations_ (`value` is a double; `person` and `address` are strings):
 
-```
+``` Java
 super.pslProblem.addObservation(LivesPred.NAME, value, person, address);
 ```
 
 We then also add atoms for every pair of possible arguments for `Knows`, as _targets_ whose values we want to infer (`person1` and `person2` are strings):
 
-```
+``` Java
 super.pslProblem.addTarget(KnowsPred.NAME, person1, person2);
 ```
 
@@ -82,34 +82,47 @@ super.pslProblem.addTarget(KnowsPred.NAME, person1, person2);
 The code for preparing and running the inference is in [EntryClass.java](https://github.com/jdellert/psl-infrastructure/blob/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/EntryClass.java):
 
 We first create the classes in charge of managing the database partitions and saving the inference results:
-```
-        ProblemManager problemManager = ProblemManager.defaultProblemManager();
-        DatabaseManager dbManager = problemManager.getDbManager();
-        String problemId = problemManager.getNewId("SampleProblem");
+``` Java
+ProblemManager problemManager = ProblemManager.defaultProblemManager();
+DatabaseManager dbManager = problemManager.getDbManager();
+String problemId = problemManager.getNewId("SampleProblem");
 ```
 
 Then declare the rules and predicates of our PSL problem and generate the ground atoms:
-```
-        SamplePslProblem problem = new SamplePslProblem(dbManager, problemId);
-        SampleIdeaGenerator ideaGen = new SampleIdeaGenerator(problem);
-        ideaGen.generateAtoms("/examples/livesknows/addresses.csv");
+``` Java
+SamplePslProblem problem = new SamplePslProblem(dbManager, problemId);
+SampleIdeaGenerator ideaGen = new SampleIdeaGenerator(problem);
+ideaGen.generateAtoms("/examples/livesknows/addresses.csv");
 ```
 
 We then run the inference:
-```
-        problemManager.registerProblem(problemId, problem);
-        InferenceLogger logger = new InferenceLogger();
-        problemManager.preparePartitionsAndRun(Collections.singletonList(problem), logger);
+``` Java
+problemManager.registerProblem(problemId, problem);
+InferenceLogger logger = new InferenceLogger();
+problemManager.preparePartitionsAndRun(Collections.singletonList(problem), logger);
 ```
 
 ...and extract the results:
 
-```
-        InferenceResult result = problemManager.getLastResult(problemId);
-        RuleAtomGraph rag = result.getRag();
+``` Java
+InferenceResult result = problemManager.getLastResult(problemId);
+RuleAtomGraph rag = result.getRag();
 ```
 
+In the console, we can view the rule-atom graph and the pressure that each ground rule exerts on each of its associated atoms:
+``` Java
+rag.printToStream(System.out);
+```
 
+We can, for instance, see the grounding #10 of the KnowsSymmetry rule puts both upward and downward pressure on the value of `Knows(Alice, Bob)`, and that grounding #15 of LivesToKnows puts upward pressure on `Knows(Alice, Bob)` but downward pressure on `Lives(Alice, 18)`:
+
+```
+Knows(Alice, Bob) =~ KnowsSymmetry[10]
+...
+Knows(Alice, Bob) +~ LivesToKnows[19]
+...
+Lives(Alice, 18) -~ LivesToKnows[19]
+```
 
 ### Graphical user interface
 
