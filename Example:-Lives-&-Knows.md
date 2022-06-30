@@ -114,7 +114,7 @@ In the console, we can view the rule-atom graph and the pressure that each groun
 rag.printToStream(System.out);
 ```
 
-We can, for instance, see the grounding #10 of the KnowsSymmetry rule puts both upward and downward pressure on the value of `Knows(Alice, Bob)`, and that grounding #15 of LivesToKnows puts upward pressure on `Knows(Alice, Bob)` but downward pressure on `Lives(Alice, 18)` and `Lives(Bob, 18)`:
+We can, for instance, see the grounding #10 of the KnowsSymmetry rule puts both upward and downward pressure on the value of `Knows(Alice, Bob)`, and that grounding #19 of LivesToKnows puts upward pressure on `Knows(Alice, Bob)` but downward pressure on `Lives(Alice, 18)` and `Lives(Bob, 18)`:
 
 ```
 Knows(Alice, Bob) =~ KnowsSymmetry[10]
