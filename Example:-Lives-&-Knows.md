@@ -1,7 +1,6 @@
-# PSL-Infrastructure & PSL-RAGviewer demo
+# PSL-Infrastructure & PSL-RAGviewer demo: [examples.livesknows](https://github.com/jdellert/psl-infrastructure/tree/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows)
 
-A very simple project demonstrating how to use the [psl-infrastructure](https://github.com/jdellert/psl-infrastructure) and [psl-ragviewer](https://github.com/verenablaschke/psl-ragviewer) packages.
-
+A very simple project demonstrating how to use the [psl-infrastructure](https://github.com/jdellert/psl-infrastructure) and [psl-ragviewer](https://github.com/verenablaschke/psl-ragviewer) packages. 
 This demo project is based on a PSL problem for inferring whether a pair of people knows each other based on information whether they share the same address.
 
 ## Classes
@@ -15,7 +14,7 @@ We have two predicates:
 
 Both predicate classes contain templates for describing a ground atom as a noun phrase ("Alice knowing Bob") or a sentence ("Alice probably knows Bob").
 
-The [SampleConstantRenderer](https://github.com/jdellert/psl-infrastructure/blob/main/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SampleConstantRenderer) provides pretty-print functions for some of the atom arguments.
+The [SampleConstantRenderer](https://github.com/jdellert/psl-infrastructure/blob/main/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SampleConstantRenderer.java) provides pretty-print functions for some of the atom arguments.
 
 ### Rules
 
@@ -28,8 +27,27 @@ Each rule overrides the method `generateExplanation` to provide explanation temp
 
 ### PslProblem & IdeaGenerator
 
-TODO
+In the [SamplePslProblem](https://github.com/jdellert/psl-infrastructure/blob/main/src/main/java/de/tuebingen/sfs/psl/examples/livesknows/SamplePslProblem.java), we add the two predicates to our problem set-up:
+
+```
+public void declarePredicates() {
+    declareClosedPredicate(new LivesPred());
+    declareOpenPredicate(new KnowsPred());
+}
+```
+
+`Lives` is a __closed predicate__ since we know all atom values in advance. 
+`Knows` is an __open predicate__ since we want to infer the atom values.
+If we had any predicates with some known atom values and some unknown ones, those predicates would also be added as open predicates.
+
+If we wanted to add a predicate that doesn't have its own TalkingPredicate class, we could do so via `declareClosedPredicate("MyPred", 2);` (where `2` is the predicate's arity).
+
+
 
 ### Putting it all together
 
 TODO
+
+### Graphical user interface
+
+To visually explore the rule-atom graph and to read the verbalized explanations for the atom values, run the [EntryClass in the examples.livesknows subpackage of psl-ragviewer](https://github.com/verenablaschke/psl-ragviewer/blob/master/src/main/java/de/tuebingen/sfs/psl/gui/examples/livesknows/EntryClass.java).
