@@ -1,7 +1,7 @@
 # [examples.livesknows](https://github.com/jdellert/psl-infrastructure/tree/master/src/main/java/de/tuebingen/sfs/psl/examples/livesknows)
 
 A very simple project demonstrating how to use the [psl-infrastructure](https://github.com/jdellert/psl-infrastructure) and [psl-ragviewer](https://github.com/verenablaschke/psl-ragviewer) packages. 
-This demo project is based on a PSL problem for inferring whether a pair of people knows each other based on information whether they share the same address.
+This demo project is based on a dummy PSL problem for inferring whether a pair of people knows each other based on information on whether they share the same address.
 
 ## Classes
 
